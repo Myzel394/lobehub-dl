@@ -1,30 +1,33 @@
 package main
 
 import (
-	"flag"
 	"fmt"
 	"os"
+	"github.com/spf13/pflag"
 )
 
 func main() {
-	destFlag := flag.String("dest", "", "The target directory to extract the skill into. Defaults to ~/.agents/skills/<skill-identifier>")
-	toolFlag := flag.String("tool", "", "Automatically sets the destination to ~/.<tool>/skills/<skill-identifier>")
-	printFlag := flag.Bool("print", false, "Print the SKILL.md contents instead of extracting")
+	destFlag := pflag.String("dest", "", "The target directory to extract the skill into. Defaults to ~/.agents/skills/<skill-identifier>")
+	toolFlag := pflag.String("tool", "", "Automatically sets the destination to ~/.<tool>/skills/<skill-identifier>")
+	printFlag := pflag.Bool("print", false, "Print the SKILL.md contents instead of extracting")
+	helpFlag := pflag.BoolP("help", "h", false, "Show this help message")
 	
-	flag.Usage = func() {
+	pflag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: lobehub-dl [options] <url>\n\nOptions:\n")
-		fmt.Fprintf(os.Stderr, "  --dest string\n        The target directory to extract the skill into. Defaults to ~/.agents/skills/<skill-identifier>\n")
-		fmt.Fprintf(os.Stderr, "  --tool string\n        Automatically sets the destination to ~/.<tool>/skills/<skill-identifier>\n")
-		fmt.Fprintf(os.Stderr, "  --print\n        Print the SKILL.md contents instead of extracting to disk\n")
-		fmt.Fprintf(os.Stderr, "  --help\n        Show this help message\n")
+		pflag.PrintDefaults()
 	}
 
-	flag.Parse()
+	pflag.Parse()
 
-	args := flag.Args()
+	if *helpFlag {
+		pflag.Usage()
+		os.Exit(0)
+	}
+
+	args := pflag.Args()
 	if len(args) != 1 {
 		fmt.Fprintln(os.Stderr, "Error: Missing URL.")
-		flag.Usage()
+		pflag.Usage()
 		os.Exit(1)
 	}
 
@@ -42,7 +45,9 @@ func main() {
 		os.Exit(1)
 	}
 
-	fmt.Printf("Downloading skill: %s\n", identifier)
+	if !*printFlag {
+		fmt.Printf("Downloading skill: %s\n", identifier)
+	}
 	data, err := DownloadSkill(identifier)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error downloading skill: %v\n", err)

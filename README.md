@@ -1,8 +1,10 @@
 # lobehub-dl
 
-A tiny, zero-dependency CLI tool built in Go to securely download and extract skill files directly from the LobeHub market into your dotagents setup.
+Download LobeHub skills without their shit.
 
-It bypasses the official LobeHub CLI ecosystem, downloading only the raw `.agents/skills` standard files (`SKILL.md`, `references/`, `templates/`, `scripts/`) and ignoring marketplace metadata.
+## Why?
+
+LobeHub by default forces your LLMs to install their LobeHub marketplace shit. I just want the SKILL.md files, nothing else. This tool provides an easy solution to just get those files.
 
 ## Building the Tool
 
@@ -10,11 +12,6 @@ Since it is written in Go, you must have Go installed.
 
 ```bash
 go build -o lobehub-dl
-```
-
-Move the binary to a directory in your PATH (e.g. `/usr/local/bin`):
-```bash
-mv lobehub-dl /usr/local/bin/
 ```
 
 ## Usage
